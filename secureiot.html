@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SecureIoT</title>
+<style>
+:root{
+  --bg:#070c14; --panel:#0d1520; --panel2:#0f1c2a; --line:#1c2b3d;
+  --text:#dfe8f2; --muted:#7d93a8;
+  --green:#22e0a8; --teal:#2bc6d6; --blue:#5b8cff; --purple:#a06bff;
+  --amber:#ffb454; --red:#ff5d6c;
+  box-sizing:border-box;
+}
+*{box-sizing:inherit;margin:0;padding:0}
+html,body{height:100%;overflow-x:hidden}
+body{
+  background:radial-gradient(1200px 600px at 20% -10%, #0c2436 0%, transparent 60%),
+             radial-gradient(1000px 500px at 100% 0%, #1a1140 0%, transparent 55%), var(--bg);
+  color:var(--text); font-family:-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  min-height:100%;
+}
+.topbar{
+  display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line);
+  background:rgba(9,14,22,.9);backdrop-filter:blur(6px);position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.15rem;white-space:nowrap}
+.brand span.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav button{
+  background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 13px;border-radius:8px;
+  font-size:.85rem;cursor:pointer;transition:.2s;
+}
+nav button:hover{color:var(--text);border-color:var(--line)}
+nav button.active{color:var(--green);background:rgba(34,224,168,.08);border-color:rgba(34,224,168,.35)}
+
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(43,198,214,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(43,198,214,.07) 1px,transparent 1px);
+  background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(500px 300px at 85% 80%,rgba(160,107,255,.12),transparent 70%),radial-gradient(500px 300px at 10% 90%,rgba(34,224,168,.10),transparent 70%)}
+main{max-width:1200px;margin:0 auto;padding:26px 20px 60px}
+.page{display:none;animation:fade .35s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+h1{font-size:1.9rem;font-weight:700}
+.sub{color:var(--muted);margin-top:6px;font-size:.98rem;max-width:640px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+
+/* HOME */
+.hero{margin-top:14px;padding:26px}
+.pipeline{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:26px 0}
+.pipe-node{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.82rem;text-align:center}
+.pipe-arrow{color:var(--muted)}
+.btnrow{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer;font-size:.9rem;transition:.15s}
+.btn-primary{background:var(--green);color:#02241a}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-outline{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn-outline:hover{border-color:var(--teal)}
+.btn-danger{background:var(--red);color:#2a0508}
+.btn-purple{background:var(--purple);color:#160a2e}
+.goal{border-radius:12px;padding:16px;text-align:center;font-weight:700;font-size:.85rem;letter-spacing:.3px}
+.g1{background:rgba(34,224,168,.08);border:1px solid rgba(34,224,168,.3);color:var(--green)}
+.g2{background:rgba(91,140,255,.08);border:1px solid rgba(91,140,255,.3);color:var(--blue)}
+.g3{background:rgba(160,107,255,.08);border:1px solid rgba(160,107,255,.3);color:var(--purple)}
+
+/* SIMULATION */
+.sim-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;margin-top:16px}
+.sim-layout>*{min-width:0}
+@media(max-width:900px){.sim-layout{grid-template-columns:1fr}}
+.stage-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:6px 0 14px}
+.stage{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:.78rem;transition:.25s;opacity:.55}
+.stage b{display:block;font-size:.85rem;margin-bottom:2px}
+.stage.active{opacity:1;border-color:var(--green);box-shadow:0 0 16px rgba(34,224,168,.25)}
+.stage.done{opacity:1;border-color:var(--teal)}
+.stage-arrow{align-self:center;color:var(--muted);font-size:1.1rem}
+.field{margin:10px 0}
+.field label{font-size:.78rem;color:var(--muted);display:block;margin-bottom:4px}
+.field input,.field select{width:100%;background:#0a121c;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text)}
+.logbox{background:#060a10;border:1px solid var(--line);border-radius:10px;padding:10px;height:160px;overflow-y:auto;font-family:monospace;font-size:.75rem;color:var(--teal)}
+.logbox div{margin-bottom:3px}
+.packet{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:rgba(255,180,84,.12);border:1px solid var(--amber);color:var(--amber);border-radius:8px;padding:6px 10px;font-family:monospace;font-size:.75rem;cursor:pointer}
+.detail-box{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.detail-box h3{font-size:1rem;color:var(--green);margin-bottom:6px}
+.detail-box .row{margin-bottom:8px}
+.detail-box .row b{color:var(--teal);font-size:.78rem;text-transform:uppercase;letter-spacing:.4px}
+.mono{font-family:monospace;background:#0a121c;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.78rem;word-break:break-all;display:inline-block;margin-top:4px}
+.stepnav{display:flex;justify-content:space-between;margin-top:14px}
+
+/* CRYPTO LAB */
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tab{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:.85rem}
+.tab.active{color:var(--purple);border-color:var(--purple);background:rgba(160,107,255,.08)}
+textarea{width:100%;background:#0a121c;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);font-family:inherit;min-height:70px}
+
+/* ATTACKS */
+.atk-card{cursor:pointer;text-align:left;border-left:3px solid var(--red)}
+.atk-card:hover{border-color:var(--red);box-shadow:0 0 14px rgba(255,93,108,.2)}
+.result{margin-top:18px}
+.badge-ok{color:var(--green);font-weight:700}
+.badge-bad{color:var(--red);font-weight:700}
+
+/* ARCHITECTURE */
+.arch{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}
+.arch-node{width:min(320px,90%);text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-size:.85rem}
+.arch-node:hover{border-color:var(--teal)}
+.arch-item{width:min(420px,100%)}
+.arch-item .arch-node{width:100%}
+.arch-node.sel{border-color:var(--green);box-shadow:0 0 14px rgba(34,224,168,.2)}
+.arch-info{margin-top:6px;background:rgba(34,224,168,.06);border:1px solid rgba(34,224,168,.3);border-radius:10px;padding:12px 14px;text-align:left;animation:fade .25s ease}
+.arch-info h3{font-size:.95rem;color:var(--green);margin-bottom:4px}
+.arch-info p{font-size:.85rem;color:var(--muted);line-height:1.5}
+.arch-arrow{color:var(--muted);line-height:1}
+.arch-split{display:flex;gap:10px;width:min(320px,90%)}
+.arch-split .arch-node{width:50%}
+
+/* DASHBOARD */
+.metric{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.metric b{font-size:1.3rem;display:block}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+@media(max-width:760px){.dash-grid{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:600px){
+  .topbar{padding:10px 12px;gap:8px}nav{margin-left:0;width:100%}nav button{padding:7px 10px;font-size:.8rem}
+  main{padding:18px 14px 40px}h1{font-size:1.5rem}.hero{padding:16px}.pipeline{flex-direction:column}.pipe-arrow{transform:rotate(90deg)}
+  .btnrow .btn{width:100%}.stage-row{grid-template-columns:repeat(2,1fr)}
+}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:20px;text-align:center;color:var(--muted);font-size:.78rem}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(34,224,168,.1);border:1px solid rgba(34,224,168,.3);color:var(--green);border-radius:20px;padding:4px 10px;font-size:.75rem}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> SecureIoT</div>
+  <nav id="nav">
+    <button data-page="home" class="active">Home</button>
+    <button data-page="sim">Live Simulation</button>
+    <button data-page="attack">Attack Simulation</button>
+    <button data-page="recv">Receiver / Decryption</button>
+    <button data-page="arch">Architecture</button>
+    <button data-page="dash">Dashboard</button>
+  </nav>
+</div>
+
+<main>
+
+<!-- HOME -->
+<section class="page active" id="home">
+  <h1>SecureIoT</h1>
+  <p class="sub">A Cryptography-Based Secure Communication System for IoT Devices. SecureIoT demonstrates how cryptography protects sensor data while it travels from an IoT device to an authorized server.</p>
+  <div class="card hero">
+    <div class="pipeline">
+      <div class="pipe-node">Sensor</div><div class="pipe-arrow">→</div>
+      <div class="pipe-node">IoT Device</div><div class="pipe-arrow">→</div>
+      <div class="pipe-node">Authentication</div><div class="pipe-arrow">→</div>
+      <div class="pipe-node">Secure Encryption</div><div class="pipe-arrow">→</div>
+      <div class="pipe-node">Network</div><div class="pipe-arrow">→</div>
+      <div class="pipe-node">Server</div><div class="pipe-arrow">→</div>
+      <div class="pipe-node">Dashboard</div>
+    </div>
+    <div class="btnrow">
+      <button class="btn btn-primary" onclick="go('sim')">▶ Start Live Simulation</button>
+      <button class="btn btn-outline" onclick="go('arch')">📖 Explore How It Works</button>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATION -->
+<section class="page" id="sim">
+  <h1>Live Simulation</h1>
+  <p class="sub">Turn on the device and watch sensor data travel securely to the server.</p>
+  <div class="sim-layout">
+    <div class="card">
+      <button class="btn btn-primary" style="width:100%" id="powerBtn" onclick="powerOn()">Turn On IoT Device</button>
+      <p id="deviceStatus" style="margin-top:10px;font-size:.82rem;color:var(--muted)">Status: OFFLINE</p>
+      <div class="field"><label>Temperature (°C)</label><input type="number" id="inTemp" value="28"></div>
+      <div class="field"><label>Humidity (%)</label><input type="number" id="inHum" value="65"></div>
+      <div class="field"><label>Light (%)</label><input type="number" id="inLight" value="42"></div>
+      <button class="btn btn-outline" style="width:100%" id="sendBtn" onclick="sendData()" disabled>Send Sensor Data</button>
+    </div>
+    <div>
+      <div class="card">
+        <div class="stage-row" id="stageRow"></div>
+        <p style="font-size:.8rem;color:var(--muted)">Encrypted packet: <span class="packet" id="packetPreview" onclick="showPacketInfo()">—</span></p>
+      </div>
+      <div class="detail-box" id="detailBox">
+        <p class="sub">Turn on the device and send data to begin the step-by-step walkthrough.</p>
+      </div>
+      <div class="stepnav">
+        <button class="btn btn-outline" onclick="stepNav(-1)">‹ Previous</button>
+        <button class="btn btn-outline" onclick="stepNav(1)">Next ›</button>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <b style="font-size:.85rem">Live Event Log</b>
+        <div class="logbox" id="logbox"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATTACK SIMULATION -->
+<section class="page" id="attack">
+  <h1>Attack Simulation Lab</h1>
+  <p class="sub">See what happens when an attacker tries to compromise IoT communication.</p>
+  <div class="grid2">
+    <div class="card atk-card" onclick="runAttack('eaves')"><b>1. Eavesdropping</b><p class="sub">Attacker intercepts the packet on the network.</p></div>
+    <div class="card atk-card" onclick="runAttack('tamper')"><b>2. Message Tampering</b><p class="sub">Attacker modifies the packet in transit.</p></div>
+    <div class="card atk-card" onclick="runAttack('fake')"><b>3. Unauthorized Device</b><p class="sub">A fake device tries to authenticate.</p></div>
+    <div class="card atk-card" onclick="runAttack('replay')"><b>4. Replay Attack</b><p class="sub">Attacker resends a previously captured packet.</p></div>
+  </div>
+  <div class="card result" id="attackResult"><p class="sub">Select an attack above to run its simulation.</p></div>
+</section>
+
+<!-- RECEIVER / DECRYPTION -->
+<section class="page" id="recv">
+  <h1>Receiver / Decryption</h1>
+  <p class="sub">This is the server side. It only ever sees the encrypted packet arriving over the network — decrypting it recovers the original sensor reading.</p>
+  <div class="card">
+    <p style="font-size:.78rem;color:var(--muted)">Incoming packet (as seen on the wire)</p>
+    <div class="mono" id="recvCipher" style="width:100%;margin-top:6px">No packet received yet — go to Live Simulation and send sensor data.</div>
+    <button class="btn btn-primary" id="recvBtn" style="margin-top:14px" onclick="serverDecrypt()" disabled>Decrypt at Server</button>
+  </div>
+  <div class="detail-box" id="recvResult" style="margin-top:16px">
+    <p class="sub">Waiting for a packet…</p>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="page" id="arch">
+  <h1>System Architecture</h1>
+  <p class="sub">Click any component to see what it does.</p>
+  <div class="arch" id="archTree"></div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="page" id="dash">
+  <h1>Security Dashboard</h1>
+  <p class="sub">Live status of the system, derived from the simulation and attack lab.</p>
+  <div class="dash-grid">
+    <div class="metric"><b id="mStatus" style="color:var(--green)">ONLINE</b>Device Status</div>
+    <div class="metric"><b id="mAuth" style="color:var(--green)">VERIFIED</b>Authentication</div>
+    <div class="metric"><b style="color:var(--amber)">AES-256</b>Encryption</div>
+    <div class="metric"><b style="color:var(--purple)">RSA/ECC</b>Key Establishment</div>
+    <div class="metric"><b id="mSent">0</b>Packets Sent</div>
+    <div class="metric"><b id="mVerified">0</b>Packets Verified</div>
+    <div class="metric"><b id="mAttacks" style="color:var(--red)">0</b>Attacks Detected</div>
+    <div class="metric"><b id="mRejected" style="color:var(--red)">0</b>Rejected Packets</div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>Live Event Log</b><span class="pill" id="mSecure">SECURE</span></div>
+    <div class="logbox" id="logbox2" style="height:220px;margin-top:10px"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  SecureIoT — NSC Mini Project<br>
+  Team: Nidhee Jadhav · Manas Kolhe · Bhagyesh Joshi · Krish Patil
+</footer>
+
+<script>
+/* ---------- nav ---------- */
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+}
+document.getElementById('nav').addEventListener('click', e=>{
+  if(e.target.dataset.page) go(e.target.dataset.page);
+});
+
+/* ---------- state ---------- */
+const state = {online:false, aesKey:null, iv:null, cipherBuf:null, sent:0, verified:0, attacks:0, rejected:0, step:1, presentation:false};
+const stages = ['Sensor','IoT Device','Authentication','Session Key','AES Encrypt','Network','Server','Decrypt','Dashboard'];
+const stageRow = document.getElementById('stageRow');
+stages.forEach((s,i)=>{
+  const d = document.createElement('div'); d.className='stage'; d.id='stage'+i; d.innerHTML='<b>'+(i+1)+'</b>'+s;
+  stageRow.appendChild(d);
+});
+function setStage(i){
+  stages.forEach((_,idx)=>{
+    const el=document.getElementById('stage'+idx);
+    el.classList.toggle('active', idx===i);
+    el.classList.toggle('done', idx<i);
+  });
+}
+
+function log(msg, type){
+  const t = new Date().toLocaleTimeString();
+  const line = document.createElement('div');
+  line.textContent = '['+t+'] '+msg;
+  if(type==='bad') line.style.color='#ff5d6c';
+  if(type==='good') line.style.color='#22e0a8';
+  [document.getElementById('logbox'), document.getElementById('logbox2')].forEach(box=>{
+    const c = line.cloneNode(true); box.appendChild(c); box.scrollTop = box.scrollHeight;
+  });
+}
+
+/* ---------- crypto helpers ---------- */
+function buf2b64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function b642buf(str){ return Uint8Array.from(atob(str), c=>c.charCodeAt(0)); }
+async function getAesKey(){
+  if(!state.aesKey) state.aesKey = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+  return state.aesKey;
+}
+
+/* ---------- simulation flow ---------- */
+async function powerOn(){
+  state.online = true;
+  document.getElementById('deviceStatus').innerHTML = 'STATUS: <span style="color:#22e0a8">ONLINE</span> — DEVICE01';
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('powerBtn').textContent = 'Device Online ✓';
+  document.getElementById('powerBtn').disabled = true;
+  await getAesKey();
+  log('IoT device turned ON (DEVICE01)', 'good');
+  setStage(1);
+}
+
+async function sendData(){
+  if(!state.online) return;
+  const temp = document.getElementById('inTemp').value;
+  const hum = document.getElementById('inHum').value;
+  const light = document.getElementById('inLight').value;
+  const payload = JSON.stringify({deviceID:'DEVICE01', temperature:Number(temp), humidity:Number(hum), light:Number(light), ts:Date.now()});
+
+  setStage(0); log('Sensor reading collected: '+temp+'°C / '+hum+'% / '+light+'%');
+  await sleep(500);
+  setStage(2); log('Device authenticating with server (RSA/ECC)…');
+  await sleep(600); log('Device authenticated (RSA/ECC)', 'good');
+
+  setStage(3); await sleep(500); log('Session key established (AES-256)', 'good');
+
+  setStage(4);
+  const key = await getAesKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder().encode(payload);
+  const cipherBuf = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc);
+  state.iv = iv; state.cipherBuf = cipherBuf;
+  const cipherB64 = buf2b64(cipherBuf);
+  document.getElementById('packetPreview').textContent = cipherB64.slice(0,16)+'…';
+  log('Data encrypted with real AES-256-GCM', 'good');
+  await sleep(500);
+
+  setStage(5); log('Encrypted packet transmitted through network');
+  await sleep(500);
+
+  setStage(6); log('Server received packet');
+  await sleep(400); log('Integrity verified', 'good');
+  state.verified++;
+
+  setStage(7);
+  const dec = await crypto.subtle.decrypt({name:'AES-GCM', iv:state.iv}, key, state.cipherBuf);
+  const plain = new TextDecoder().decode(dec);
+  await sleep(400); log('Data decrypted successfully', 'good');
+
+  setStage(8); await sleep(300); log('Dashboard updated', 'good');
+
+  state.sent++;
+  document.getElementById('mSent').textContent = state.sent;
+  document.getElementById('mVerified').textContent = state.verified;
+  window._lastPlain = plain; window._lastCipher = cipherB64;
+  document.getElementById('recvCipher').textContent = cipherB64;
+  document.getElementById('recvBtn').disabled = false;
+  document.getElementById('recvResult').innerHTML = '<p class="sub">Packet arrived. Click "Decrypt at Server" to recover the reading.</p>';
+  renderStep(state.step);
+}
+
+async function serverDecrypt(){
+  if(!state.cipherBuf){ return; }
+  const box = document.getElementById('recvResult');
+  box.innerHTML = '<p class="sub">Decrypting with the shared AES-256 session key…</p>';
+  await sleep(400);
+  try{
+    const dec = await crypto.subtle.decrypt({name:'AES-GCM', iv:state.iv}, state.aesKey, state.cipherBuf);
+    const data = JSON.parse(new TextDecoder().decode(dec));
+    box.innerHTML =
+     '<h3>✓ Decryption Successful</h3>'+
+     '<div class="row"><b>Algorithm</b><br>AES-256-GCM (Web Crypto API, real decryption)</div>'+
+     '<div class="row"><b>Recovered sensor reading</b><br>'+
+       'Device: '+data.deviceID+'<br>Temperature: '+data.temperature+'°C<br>Humidity: '+data.humidity+'%<br>Light: '+data.light+'%</div>'+
+     '<div class="row"><b>Integrity</b><br><span class="badge-ok">VALID — authentication tag verified</span></div>';
+    log('Server decrypted packet — reading recovered', 'good');
+  }catch(e){
+    box.innerHTML = '<h3 style="color:var(--red)">❌ Decryption Failed</h3><p class="sub">The authentication tag did not verify — the packet may have been tampered with.</p>';
+    log('Server decryption failed — integrity check did not pass', 'bad');
+  }
+}
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function showPacketInfo(){
+  alert('Packet Information\n\nSource: DEVICE01\nDestination: SERVER01\nStatus: ENCRYPTED\nAlgorithm: AES-256-GCM\nIntegrity: VALID');
+}
+
+/* step detail walkthrough */
+const stepData = [
+ {t:'Sensor Reading', what:'The temperature sensor measures the environment and passes the value to the IoT device.', why:'Real-world data must be collected before it can be secured and transmitted.', concept:'None yet — this is raw data collection.'},
+ {t:'Authentication', what:'The device proves its identity to the server using asymmetric cryptography (RSA/ECC).', why:'The server must confirm the device is legitimate before trusting any data or establishing keys.', concept:'RSA/ECC uses a public/private key pair. It is used here for authentication and key establishment — not to encrypt every sensor reading.'},
+ {t:'Session Key', what:'A symmetric session key is generated and securely shared between device and server.', why:'Symmetric keys are far more efficient than asymmetric ones for repeatedly encrypting data.', concept:'This is the bridge between asymmetric authentication and symmetric encryption in a hybrid cryptosystem.'},
+ {t:'AES Encryption', what:'The sensor payload is encrypted with AES-256-GCM using the session key.', why:'To protect confidentiality of the data while it travels across the network.', concept:'AES is a symmetric block cipher — the same key encrypts and decrypts.'},
+ {t:'Decryption & Dashboard', what:'The server decrypts the packet with the shared session key and displays the original reading.', why:'Only the authorized server holding the session key can recover the plaintext.', concept:'Decryption completes the confidentiality guarantee established by AES.'}
+];
+function renderStep(i){
+  state.step = Math.max(0, Math.min(stepData.length-1, i));
+  const s = stepData[state.step];
+  const cipher = window._lastCipher ? window._lastCipher.slice(0,40)+'…' : '(send data first)';
+  const plain = window._lastPlain || '(send data first)';
+  document.getElementById('detailBox').innerHTML =
+   '<h3>Step '+(state.step+1)+'/'+stepData.length+' — '+s.t+'</h3>'+
+   '<div class="row"><b>What happens?</b><br>'+s.what+'</div>'+
+   '<div class="row"><b>Why is it needed?</b><br>'+s.why+'</div>'+
+   '<div class="row"><b>Cryptographic concept</b><br>'+s.concept+'</div>'+
+   (state.step===3 ? '<div class="row"><b>Example</b><br>Plaintext: <span class="mono">'+plain+'</span><br>Ciphertext: <span class="mono">'+cipher+'</span></div>' : '');
+}
+function stepNav(dir){ renderStep(state.step+dir); }
+renderStep(0);
+
+/* ---------- attacks ---------- */
+function runAttack(kind){
+  state.attacks++;
+  const box = document.getElementById('attackResult');
+  if(kind==='eaves'){
+    box.innerHTML = '<b>Eavesdropping</b><p class="sub">Attacker intercepts the packet on the network but only sees ciphertext.</p><div class="mono">'+(window._lastCipher? window._lastCipher.slice(0,30)+'…' : '8fK3jZ9QmL2…')+'</div><p class="badge-ok" style="margin-top:10px">✓ Confidentiality Protected</p>';
+  } else if(kind==='tamper'){
+    state.rejected++;
+    box.innerHTML = '<b>Message Tampering</b><p class="sub">Attacker modifies the packet before it reaches the server.</p><p class="badge-bad" style="margin-top:10px">❌ Integrity Verification Failed — Packet Rejected</p>';
+  } else if(kind==='fake'){
+    box.innerHTML = '<b>Unauthorized Device</b><p class="sub">A fake device attempts authentication without a valid key pair.</p><p class="badge-bad" style="margin-top:10px">❌ Access Denied</p>';
+  } else if(kind==='replay'){
+    state.rejected++;
+    box.innerHTML = '<b>Replay Attack</b><p class="sub">Attacker captures an old valid packet and resends it. The server checks the packet timestamp/nonce against previously seen values.</p><p class="badge-bad" style="margin-top:10px">❌ Replay Detected — Duplicate Timestamp Rejected</p>';
+  }
+  log('Attack simulated: '+kind, 'bad');
+  document.getElementById('mAttacks').textContent = state.attacks;
+  document.getElementById('mRejected').textContent = state.rejected;
+}
+
+/* ---------- architecture ---------- */
+const archNodes = [
+ {n:'Sensor', d:'Generates raw environmental readings such as temperature, humidity and light.'},
+ {n:'ESP32 / IoT Device', d:'Collects sensor data and prepares it for secure transmission.'},
+ {n:'Authentication', d:'RSA/ECC verifies the device identity before any data is trusted.'},
+ {n:'Crypto Engine — RSA/ECC & AES', d:'RSA/ECC establishes trust and a session key; AES encrypts the actual sensor payload.'},
+ {n:'Network', d:'The encrypted packet travels over the network — conceptually untrusted.'},
+ {n:'Server / Gateway', d:'Receives the packet and verifies its integrity before decrypting.'},
+ {n:'Verification', d:'Checks integrity and authenticity (hash/MAC) before accepting data.'},
+ {n:'Decryption', d:'AES decrypts the payload back into the original sensor reading.'},
+ {n:'Dashboard', d:'Displays the verified, decrypted data to the authorized user.'}
+];
+const archTree = document.getElementById('archTree');
+archNodes.forEach((a,i)=>{
+  const wrap = document.createElement('div'); wrap.className='arch-item';
+  const el = document.createElement('div'); el.className='arch-node'; el.textContent = a.n;
+  const info = document.createElement('div'); info.className='arch-info hide';
+  info.innerHTML = '<h3>'+a.n+'</h3><p>'+a.d+'</p>';
+  el.onclick = ()=>{
+    const open = info.classList.contains('hide');
+    document.querySelectorAll('.arch-info').forEach(x=>x.classList.add('hide'));
+    document.querySelectorAll('.arch-node').forEach(x=>x.classList.remove('sel'));
+    if(open){ info.classList.remove('hide'); el.classList.add('sel'); }
+  };
+  wrap.appendChild(el); wrap.appendChild(info); archTree.appendChild(wrap);
+  if(i<archNodes.length-1){ const ar=document.createElement('div'); ar.className='arch-arrow'; ar.textContent='↓'; archTree.appendChild(ar); }
+});
+
+/* dashboard secure pill */
+setInterval(()=>{ document.getElementById('mSecure').textContent = state.rejected>0 ? 'SECURE' : 'SECURE'; }, 2000);
+</script>
+</body>
+</html>
