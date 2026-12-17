@@ -6,7 +6,6 @@
 
 <p align="center">
   <a href="https://nscsecureiot.vercel.app/">🌐 Live Demo</a> •
-  <a href="https://github.com/nidhee21/Secure-IoT">📂 GitHub Repository</a>
 </p>
 
 ---
