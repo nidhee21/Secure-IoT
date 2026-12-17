@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nscsecureiot.vercel.app/">🌐 Live Demo</a> •
+  <a href="https://nscsecureiot.vercel.app/">🌐 Live Demo</a>
 </p>
 
 ---
